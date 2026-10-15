@@ -1,6 +1,6 @@
 # Project Overview
 
-This repository supports the PSUDC ASHRAE Design Competition** and serves as the foundation for the Modelica course final project. The project focuses on modeling, control, and optimization of data center cooling systems.
+This repository supports the PSUDC ASHRAE Design Competition and serves as the foundation for the Modelica course final project. The project focuses on modeling, control, and optimization of data center cooling systems.
 
 ## Related Links
 - [ASHRAE Data Center Design Competition](https://www.ashrae.org/communities/student-zone/competitions/ashrae-topical-data-center-conference-design-competition)
