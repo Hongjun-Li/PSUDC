@@ -9,12 +9,12 @@ This repository supports the PSUDC ASHRAE Design Competition and serves as the f
 
 **Hongjun – System Modeling and IT Cooling Response**
 - Develop baseline Modelica models for dry coolers, cooling towers, chillers, and water-side economizers (WSE).
-- Investigate terminal cooling response under heterogeneous IT workloads.
-
-**JJ – Cooling System Control Strategies**
-- Develop control sequences for dry coolers and cooling towers.
-- Investigate energy–water trade-offs and optimize cooling system operation across different operating conditions.
-
-**Bowen – Chilled Water System Optimization**
-- Optimize chilled water loop operation, focusing on chillers and water-side economizers (WSE).
 - Explore the potential integration of thermal energy storage (TES) to improve system efficiency and operational flexibility.
+
+**JJ – Dry Cooler Control Strategies**
+- Develop control sequences for dry coolers and cooling towers.
+- Investigate energy–water nuxes
+
+**Bowen – Chilled Water System**
+- Optimize chilled water loop operation, focusing on chillers and water-side economizers (WSE).
+
