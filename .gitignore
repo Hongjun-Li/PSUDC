@@ -2,7 +2,7 @@
 *.bak-mo
 *.bak
 
-# Dymola simulation results
+# Dymola simulation files
 *.mat
 dsin.txt
 dsfinal.txt
@@ -17,16 +17,18 @@ buildlog.txt
 *.o
 *.lib
 *.exp
+*.pdb
+*.ilk
 
-# Generated analysis results
+# Generated simulation results
 Results/
 
-# Python temporary files
+# Python cache and environments
 __pycache__/
 *.pyc
 .venv/
 
-# Editor settings
+# VS Code
 .vscode/
 
 # Windows temporary files
