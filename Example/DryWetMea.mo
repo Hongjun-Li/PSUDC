@@ -1,6 +1,5 @@
 within PSUDC.Example;
-model DryWetMeaPI
-  "ASHRAE 30/40 degC CHW supply with explicit FC/FMC controller"
+model DryWetMea "ASHRAE 30/40 degC CHW supply with explicit FC/FMC controller"
   extends Modelica.Icons.Example;
   import SI = Modelica.Units.SI;
 
@@ -9635,4 +9634,4 @@ equation
       Interval=3600.00288,
       __Dymola_Algorithm="Dassl"),
     Documentation(info="<html><p>Integrated WSE/chiller with dry cooler and separate two-cell cooling-tower loop isolated by plate HX. Primary flow passes through the plate HX after dry cooler/bypass mixing; secondary flow is staged 0/1/2. Wet bulb is read from the embedded hourly IAD WB data; tower sizing and water use are preliminary. Water and oil pumps use measured-flow PI control. No TES; integrated WSE + one aggregated chiller using simple FC/FMC hysteresis. IAD climate 8760 hourly DB and WB data embedded in Kelvin; source spreadsheet DB and WB treated as Fahrenheit. Constant 15 MW IT load (no daily sinusoidal or high-frequency load); facility water design delta T is 10 K, with selectable exactly 30 degC or 40 degC CHW supply and nominal 40 degC or 50 degC CHW return. Water pump flow reference tracks IT load divided by cpWater times delta T, and dry cooler fan tracks a separate condenser-side temperature setpoint. Supervisory two-mode FC/FMC switching uses measured chilled-water supply temperature and outdoor temperature, with event-driven CHWSupplySupervisorEvent and 1800 s minimum mode dwell. Actual temperature difference remains dependent on heat exchanger dynamics and equipment capacity. Chiller capacity factor 1.25 and COP 5.0 curve are unvalidated placeholders, not manufacturer-certified or validated for 30/40 C facility-water supply. Model is not numerically certified against Dymola or ASHRAE benchmark.</p></html>"));
-end DryWetMeaPI;
+end DryWetMea;
