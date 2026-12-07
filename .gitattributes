@@ -1,0 +1,20 @@
+# Normalize text files
+* text=auto
+
+# Modelica source files
+*.mo text eol=lf
+*.order text eol=lf
+
+# Python source files
+*.py text eol=lf
+
+# Documentation and data
+*.md text eol=lf
+*.csv text eol=lf
+*.txt text eol=lf
+
+# Binary files
+*.mat binary
+*.xlsx binary
+*.png binary
+*.zip binary

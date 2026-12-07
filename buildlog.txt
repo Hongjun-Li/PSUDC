@@ -1,0 +1,24 @@
+ 
+Compiling and linking the model (Visual C++). 
+ 
+64-bit mode activated. 
+dsmodel.c
+C:/Program Files/Dymola 2026x Refresh 1\source\moutil.h(1682): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data
+dsmodel.c(11270): warning C4244: 'function': conversion from 'double' to 'int', possible loss of data
+dsmodel.c(11288): warning C4244: 'function': conversion from 'double' to 'int', possible loss of data
+dsmodel.c(11314): warning C4244: 'function': conversion from 'double' to 'int', possible loss of data
+dsmodelext1.c
+C:/Program Files/Dymola 2026x Refresh 1\source\moutil.h(1682): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data
+dsmodelext2.c
+C:/Program Files/Dymola 2026x Refresh 1\source\moutil.h(1682): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data
+dsmodelext3.c
+C:/Program Files/Dymola 2026x Refresh 1\source\moutil.h(1682): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data
+dsmodelext4.c
+C:/Program Files/Dymola 2026x Refresh 1\source\moutil.h(1682): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data
+dsmodelext5.c
+C:/Program Files/Dymola 2026x Refresh 1\source\moutil.h(1682): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data
+Generating Code...
+   Creating library dymosim.lib and object dymosim.exp
+ 
+Successful generation of Dymosim. 
+ 

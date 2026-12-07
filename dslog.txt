@@ -1,0 +1,32 @@
+Log-file of program ./dymosim
+(generated: Mon Dec  7 16:31:00 2026)
+
+dymosim started
+... "PSUDC.Example.DryWetMea" simulating
+... "dsin.txt" loading (dymosim input file)
+... "DryWetMea.mat" creating (simulation result file)
+
+Integration started at T = 0 using integration method DASSL
+(DAE multi-step solver (dassl/dasslrt of Petzold modified by Dassault Systemes))
+
+Integration terminated successfully at T = 31536000
+   CPU-time for integration                : 252 seconds
+   CPU-time for one grid interval          : 28.8 milliseconds
+   CPU-time for initialization             : 0.003 seconds
+   Number of result points                 : 20921
+   Number of grid points                   : 8761
+   Number of accepted steps                : 362796
+   Number of f-evaluations (dynamics)      : 783867
+   Number of crossing function evaluations : 379422
+   Number of Jacobian-evaluations          : 190629
+   Number of model time events             : 9391
+   Number of input time events             : 0
+   Number of state events                  : 1070
+   Number of step events                   : 0
+   Minimum integration stepsize            : 2.6e-11
+   Maximum integration stepsize            : 1.77e+03
+   Maximum integration order               : 5
+Calling terminal section
+... "dsfinal.txt" creating (final states)
+
+SUCCESSFUL simulation of PSUDC.Example.DryWetMea
