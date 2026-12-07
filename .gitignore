@@ -14,3 +14,6 @@ buildlog.txt
 __pycache__/
 *.pyc
 *.tmp
+# Dymola backup files
+*.bak-mo
+*.bak

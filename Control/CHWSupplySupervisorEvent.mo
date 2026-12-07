@@ -37,7 +37,7 @@ block CHWSupplySupervisorEvent
   Boolean dwellOK;
   Boolean requestFC;
   Boolean requestFMC;
-equation 
+equation
   dwellOK=time>=pre(lastSwitch)+minimumDwell;
   requestFC=pre(mechanical) and dwellOK
     and TSup<=TSet+dTOff and TAmb<=TSet-ambientMarginOn;

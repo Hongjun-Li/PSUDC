@@ -1,6 +1,6 @@
 within PSUDC;
 package Example
-  "Complete cooling plant simulation models"
+  "Hybrid cooling plant with event-driven supervisory and continuous PI control"
   extends Modelica.Icons.ExamplesPackage;
 
 

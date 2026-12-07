@@ -23,10 +23,10 @@ block Offsite
     "Cumulative emissions [kg]"
     annotation (Placement(transformation(extent={{100,-75},{120,-55}}), iconTransformation(extent={{100,-75},{120,-55}})));
 
-initial equation 
+initial equation
   V_acc = 0;
   m_CO2_acc = 0;
-equation 
+equation
   V_flow = WI_L_per_kWh*(P/1000)/3600/1000;
   m_flow_CO2 = EF_kg_per_kWh*(P/1000)/3600;
   der(V_acc) = V_flow;

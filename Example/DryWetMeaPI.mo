@@ -1,5 +1,5 @@
 within PSUDC.Example;
-model DryWetMeaPI 
+model DryWetMeaPI
   "ASHRAE 30/40 degC CHW supply with explicit FC/FMC controller"
   extends Modelica.Icons.Example;
   import SI = Modelica.Units.SI;
@@ -12,21 +12,21 @@ model DryWetMeaPI
   parameter SI.Power P_IT_average=15e6 "Constant total IT heat input [W]";
   parameter Integer nRacks(min=1)=1000
     "Equivalent parallel racks aggregated into a single hydraulic circuit";
-  // ASHRAE facility-water design cases: fixed 22 F = 12.2222 K rise.
-  // case 1: 30 C supply / approximately 42.22 C return;
-  // case 2: 40 C supply / approximately 52.22 C return.
+  // Facility-water design cases: fixed 10 K rise.
+  // case 1: 30 C supply / 40 C design return;
+  // case 2: 40 C supply / 50 C design return.
   parameter Integer waterTemperatureCase(min=1,max=2)=1
     "1 = 30 degC CHW supply, 2 = 40 degC CHW supply";
-  parameter SI.TemperatureDifference dTFacilityWater=22*5/9
-    "Target facility-water temperature rise: 22 degF (12.2222 K)";
+  parameter SI.TemperatureDifference dTFacilityWater=10
+    "Target facility-water temperature rise: 10 K";
   final parameter SI.Temperature TWaterSet=273.15 +
     (if waterTemperatureCase == 1 then 30 else 40)
     "ASHRAE facility-water supply setpoint, 30 or 40 degC";
   final parameter SI.Temperature TWaterReturnSet=TWaterSet+dTFacilityWater
-    "Nominal CHW return, approximately 42.22 or 52.22 degC";
+    "Nominal CHW return, 40 or 50 degC";
   parameter SI.SpecificHeatCapacity cpWater=4190;
   parameter SI.MassFlowRate mWater_nominal=P_IT_average/(cpWater*dTFacilityWater)
-    "Nominal water flow for average 15 MW and 22 F delta T";
+    "Nominal water flow for average 15 MW and 10 K delta T";
   parameter SI.MassFlowRate mOil_nominal=796*7.5/3600*nRacks;
   parameter SI.Volume VOil=0.860*nRacks;
   parameter SI.HeatCapacity CCPU=(139560+168900)*nRacks;
@@ -36,6 +36,15 @@ model DryWetMeaPI
   parameter SI.Temperature TWater_nominal=TWaterReturnSet;
   parameter SI.Power QDryCooler_nominal=12e6
     "Nominal dry cooler heat rejection capacity [W]; preliminary sizing";
+  parameter SI.Temperature TDryOut_nominal=303.15
+    "Dry cooler rated outlet (30 degC), fixed across CHW cases";
+  parameter SI.TemperatureDifference dryCoolerApproach=11.1
+    "Rated leaving water minus entering dry-bulb temperature";
+  final parameter SI.Temperature TDryAir_nominal=TDryOut_nominal-dryCoolerApproach;
+  final parameter SI.TemperatureDifference dTDry_nominal=QDryCooler_nominal/(cpWater*mWater_nominal)
+    "Rated range selected to match the design condenser-loop flow";
+  parameter Real dryFanPowerRatio(min=0)=0.04
+    "Assumed full-speed fan electric power / rated heat rejection";
   parameter SI.PressureDifference dpWater_nominal=40000;
   parameter SI.PressureDifference dpOil_nominal=35000;
   // CHW supply supervisory feedback is implemented in PSUDC.Control.CHWSupplySupervisorEvent.
@@ -55,7 +64,7 @@ model DryWetMeaPI
   parameter SI.PressureDifference dp2_chi_nominal=15000;
   parameter SI.PressureDifference dp1_wse_nominal=10000;
   parameter SI.PressureDifference dp2_wse_nominal=10000;
-  parameter Buildings.Fluid.Movers.Data.Generic perPumPri[1](each 
+  parameter Buildings.Fluid.Movers.Data.Generic perPumPri[1](each
     pressure=Buildings.Fluid.Movers.BaseClasses.Characteristics.flowParameters(
       V_flow=mWater_nominal/1000*{0.2,0.6,1.0,1.2},
       dp=50000*{1.2,1.1,1.0,0.6}))
@@ -84,10 +93,16 @@ model DryWetMeaPI
   final parameter Real epsHX=if abs(1-Cr)<1e-6 then NTU/(1+NTU)
     else (1-exp(-NTU*(1-Cr)))/(1-Cr*exp(-NTU*(1-Cr)));
 
+  parameter Boolean reduceWeatherEvents=true
+    "Suppress time events at continuous hourly weather knots; false restores original behavior"
+    annotation(Evaluate=true);
+
   // EXPLICIT WEATHER BLOCK: input table is embedded; no external .txt/.mos dependency.
   Modelica.Blocks.Sources.CombiTimeTable weather(
     tableOnFile=false, tableName="NoName", columns={2,3},
     smoothness=Modelica.Blocks.Types.Smoothness.LinearSegments,
+    timeEvents=if reduceWeatherEvents then Modelica.Blocks.Types.TimeEvents.AtDiscontinuities
+      else Modelica.Blocks.Types.TimeEvents.Always,
     extrapolation=Modelica.Blocks.Types.Extrapolation.Periodic,
     table=[
       0, 274.261111, 274.261111;
@@ -8865,7 +8880,7 @@ model DryWetMeaPI
   Modelica.Blocks.Sources.RealExpression waterFlowSet(
     y=min(1.20*mWater_nominal,
       max(0.10*mWater_nominal, ITPower.y/(cpWater*dTFacilityWater))))
-    "Load-following water flow reference for fixed 22 F design delta T"
+    "Load-following water flow reference for fixed 10 K design delta T"
     annotation(Placement(transformation(extent={{-197,-2},{-177,18}})));
   Buildings.Controls.Continuous.LimPID waterPumpPI(
     controllerType=Modelica.Blocks.Types.SimpleController.PI,
@@ -8895,15 +8910,20 @@ model DryWetMeaPI
     initType=Modelica.Blocks.Types.Init.InitialOutput)
     annotation(Placement(transformation(extent={{-161,50},{-141,30}})));
   Modelica.Blocks.Sources.RealExpression dryValveOpening(
-    y=max(yDryValveMin,1-freezeControl.y))
+    y=noEvent(max(yDryValveMin,1-freezeControl.y)))
     annotation(Placement(transformation(extent={{-199,60},{-179,80}})));
 
-  parameter SI.Power QTowerCell_nominal=9e6
+  parameter SI.Power QTowerCell_nominal=7.5e6
     "Nominal heat rejection capacity per cooling tower [W]";
   parameter SI.TemperatureDifference dTTower=6.1;
   parameter SI.MassFlowRate mTowerCell_nominal=QTowerCell_nominal/(cpWater*dTTower);
-  parameter SI.Temperature TTowerOut_nominal=TWaterSet-5;
-  parameter SI.Temperature TTowerWB_nominal=TTowerOut_nominal-5;
+  parameter SI.Temperature TTowerOut_nominal=298.15
+    "Tower rated outlet (25 degC), fixed across CHW cases";
+  parameter SI.TemperatureDifference towerApproach=4
+    "Rated leaving water minus entering wet-bulb temperature";
+  final parameter SI.Temperature TTowerWB_nominal=TTowerOut_nominal-towerApproach;
+  parameter Real towerFanPowerRatio(min=0)=0.02
+    "Assumed full-speed fan electric power / rated heat rejection";
   Control.TowerStagingPIEvent staging(
     minDwell=900,
     minOnTime=900,
@@ -8958,7 +8978,7 @@ model DryWetMeaPI
       TCooIn_nominal=TTowerOut_nominal + dTTower,
       TCooOut_nominal=TTowerOut_nominal,
       dp_nominal=6000,
-      PFan_Q_flow_nominal=-0.02,
+      PFan_Q_flow_nominal=-towerFanPowerRatio,
       TAirInWB_nominal=TTowerWB_nominal)) annotation (Placement(transformation(
           extent={{10,-10},{-10,10}}, origin={90,89})));
   Buildings.Fluid.HeatExchangers.CoolingTowers.Merkel CT2(redeclare package
@@ -8967,7 +8987,7 @@ model DryWetMeaPI
       TCooIn_nominal=TTowerOut_nominal + dTTower,
       TCooOut_nominal=TTowerOut_nominal,
       dp_nominal=6000,
-      PFan_Q_flow_nominal=-0.02,
+      PFan_Q_flow_nominal=-towerFanPowerRatio,
       TAirInWB_nominal=TTowerWB_nominal)) annotation (Placement(transformation(
           extent={{10,-10},{-10,10}}, origin={90,112})));
   Buildings.Fluid.Movers.FlowControlled_dp Pump_CW(
@@ -8994,7 +9014,7 @@ model DryWetMeaPI
   parameter SI.Density rho_water=997 "Water density";
   parameter Real WI_grid=4.52 "Indirect water intensity [L/kWh]";
   parameter Real EF_grid=0.34 "Indirect CO2 intensity [kg/kWh]";
-  SI.HeatFlowRate Q_CT=max(0,-(CT1.Q_flow+CT2.Q_flow));
+  SI.HeatFlowRate Q_CT=noEvent(max(0,-(CT1.Q_flow+CT2.Q_flow)));
   SI.Temperature T_CT_mean=(T_CW_Return.T+T_CW_Supply.T)/2;
   SI.SpecificEnergy h_fg_CT=1000*(2500.9-2.36*(T_CT_mean-273.15));
   SI.Power P_Total=P_IT+PCoolingElectrical;
@@ -9036,7 +9056,7 @@ model DryWetMeaPI
   Real towerValve2Actual=Valve_CT2.y_actual;
   Real WUE=onsite.V_flow_DCW*3.6e9/max(1,P_IT) "Onsite WUE [L/kWh]";
   Real WUE_annual=onsite.V_DCW_acc*3.6e9/max(1,E_IT) "Water usage effectiveness [L/kWh]";
-  SI.HeatFlowRate QWetAssist=max(0,Plate_HX.Q2_flow);
+  SI.HeatFlowRate QWetAssist=noEvent(max(0,Plate_HX.Q2_flow));
 
   // WATER LOOP (closed): pump -> plate HX -> hot sensor -> dry cooler
   // -> cold sensor -> pipe resistance -> pump.
@@ -9104,7 +9124,7 @@ model DryWetMeaPI
     m_flow_nominal=mWater_nominal,
     dpValve_nominal=6000) "Freeze protection bypass around dry cooler"
     annotation (Placement(transformation(extent={{81,2},{61,22}})));
-  Buildings.Fluid.HeatExchangers.CoolingTowers.DryCooler dryCooler(redeclare 
+  Buildings.Fluid.HeatExchangers.CoolingTowers.DryCooler dryCooler(redeclare
       package Medium = Medium.MediumW, dat=dat)
     annotation (Placement(transformation(extent={{100,40},{80,60}})));
   Buildings.Fluid.Sensors.TemperatureTwoPort TWaterCold(redeclare package
@@ -9199,7 +9219,7 @@ model DryWetMeaPI
   SI.TemperatureDifference TReturnSetpointError=TWaterReturn-TWaterReturnSet;
   SI.HeatFlowRate QCondenser=senCondenserFlow.m_flow*cpWater*
     (TWaterHot.T-TWaterCold.T) "Total condenser-loop heat rejection estimate [W]";
-  SI.HeatFlowRate QDryCooler=max(0,dryCooler.port_a.m_flow)*cpWater*(TWaterHot.T-dryCooler.TLvg);
+  SI.HeatFlowRate QDryCooler=noEvent(max(0,-dryCooler.Q_flow)) "Actual dry cooler heat rejection [W]";
   Real freezeBypassOpening=freezeControl.y;
   Real dryCoolerValveOpening=dryValveOpening.y;
   SI.MassFlowRate mWaterActual=senWaterFlow.m_flow;
@@ -9215,10 +9235,11 @@ model DryWetMeaPI
   parameter Buildings.Fluid.HeatExchangers.CoolingTowers.Data.DryCooler.Generic
     dat(
     Q_flow_nominal=-QDryCooler_nominal,
-    TCooIn_nominal=TWaterReturnSet,
-    TCooOut_nominal=TWaterSet,
+    TCooIn_nominal=TDryOut_nominal+dTDry_nominal,
+    TCooOut_nominal=TDryOut_nominal,
     dp_nominal=6000,
-    TAirIn_nominal=291.15) "Performance data for dry cooler"
+    PFan_Q_flow_nominal=-dryFanPowerRatio,
+    TAirIn_nominal=TDryAir_nominal) "Performance data for dry cooler"
     annotation (Placement(transformation(extent={{-240,158},{-220,178}})));
   Buildings.Controls.Continuous.LimPID
                              conFan(
@@ -9251,7 +9272,7 @@ model DryWetMeaPI
   Boolean CHWSupplyAboveSet=TCHWSupply.T > TWaterSet+1;
   Real CHWOverTemperatureHours(start=0, fixed=true, unit="h")
     "Annual integrated hours CHW supply is more than 1 K above target";
-  Real CHWThermalComplianceFraction=if time > 1 then 
+  Real CHWThermalComplianceFraction=if time > 1 then
     max(0,1-CHWOverTemperatureHours*3600/time) else 1
     "Fraction of simulated time CHW supply has not exceeded target by 1 K";
   SI.HeatFlowRate QCHWActual=senWaterFlow.m_flow*cpWater*
@@ -9276,7 +9297,7 @@ model DryWetMeaPI
     dp1_wse_nominal=dp1_wse_nominal,
     dp2_wse_nominal=dp2_wse_nominal,
     perPum=perPumPri,
-    redeclare 
+    redeclare
       Buildings.Fluid.Chillers.Data.ElectricEIR.ElectricEIRChiller_York_YT_1055kW_5_96COP_Vanes
       perChi(
       each QEva_flow_nominal=-chillerCapacityFactor*P_IT_average,
@@ -9286,7 +9307,7 @@ model DryWetMeaPI
       each TEvaLvg_nominal=TWaterSet,
       each TEvaLvgMin=TWaterSet - 10,
       each TEvaLvgMax=TWaterSet + 10,
-      each TConEnt_nominal=TWaterSet,
+      each TConEnt_nominal=308.15,
       each TConEntMin=253.15,
       each TConEntMax=353.15,
       each capFunT={1,0,0,0,0,0},
@@ -9305,7 +9326,7 @@ model DryWetMeaPI
   Modelica.Blocks.Sources.Constant internalPumpSpeed(k=1)
     "Keep primary CHW pump running in both FC and FMC"
     annotation(Placement(transformation(extent={{-198,-76},{-178,-56}})));
-equation 
+equation
   connect(cocWater.y,onsite.N_CoC) annotation(Line(points={{199,20},{220,20},{220,
           12},{238,12}},                                                                        color={0,0,127}));
   connect(latentWater.y,onsite.eta_lat) annotation(Line(points={{199,4},{238,4}},                    color={0,0,127}));
@@ -9604,14 +9625,14 @@ equation
       color={244,125,35},
       thickness=0));
   annotation(
-    Diagram(coordinateSystem(preserveAspectRatio=false,extent={{-240,-220},{280,
-            220}})),
-    Icon(coordinateSystem(extent={{-240,-220},{280,220}}),
+    Diagram(coordinateSystem(preserveAspectRatio=false,extent={{-240,-240},{
+            280,220}})),
+    Icon(coordinateSystem(extent={{-240,-240},{280,220}}),
          graphics={
        Text(extent={{-102,108},{98,134}},textString="%name",textColor={0,0,255})}),
     experiment(
       StopTime=31536000,
       Interval=3600.00288,
       __Dymola_Algorithm="Dassl"),
-    Documentation(info="<html><p>Integrated WSE/chiller with dry cooler and separate two-cell cooling-tower loop isolated by plate HX. Primary flow passes through the plate HX after dry cooler/bypass mixing; secondary flow is staged 0/1/2. Wet bulb is read from the embedded hourly IAD WB data; tower sizing and water use are preliminary. Water and oil pumps use measured-flow PI control. No TES; integrated WSE + one aggregated chiller using simple FC/FMC hysteresis. IAD climate 8760 hourly DB and WB data embedded in Kelvin; source spreadsheet DB and WB treated as Fahrenheit. Constant 15 MW IT load (no daily sinusoidal or high-frequency load); facility water design delta T is 22 degF (12.222 K), with selectable exactly 30 degC or 40 degC CHW supply and approximately 42.22 degC or 52.22 degC CHW return. Water pump flow reference tracks IT load divided by cpWater times delta T, and dry cooler fan tracks a separate condenser-side temperature setpoint. Supervisory two-mode FC/FMC switching uses measured chilled-water supply temperature and outdoor temperature, with event-driven CHWSupplySupervisorEvent and 1800 s minimum mode dwell. Actual temperature difference remains dependent on heat exchanger dynamics and equipment capacity. Chiller capacity factor 1.25 and COP 5.0 curve are unvalidated placeholders, not manufacturer-certified or validated for 30/40 C facility-water supply. Model is not numerically certified against Dymola or ASHRAE benchmark.</p></html>"));
+    Documentation(info="<html><p>Integrated WSE/chiller with dry cooler and separate two-cell cooling-tower loop isolated by plate HX. Primary flow passes through the plate HX after dry cooler/bypass mixing; secondary flow is staged 0/1/2. Wet bulb is read from the embedded hourly IAD WB data; tower sizing and water use are preliminary. Water and oil pumps use measured-flow PI control. No TES; integrated WSE + one aggregated chiller using simple FC/FMC hysteresis. IAD climate 8760 hourly DB and WB data embedded in Kelvin; source spreadsheet DB and WB treated as Fahrenheit. Constant 15 MW IT load (no daily sinusoidal or high-frequency load); facility water design delta T is 10 K, with selectable exactly 30 degC or 40 degC CHW supply and nominal 40 degC or 50 degC CHW return. Water pump flow reference tracks IT load divided by cpWater times delta T, and dry cooler fan tracks a separate condenser-side temperature setpoint. Supervisory two-mode FC/FMC switching uses measured chilled-water supply temperature and outdoor temperature, with event-driven CHWSupplySupervisorEvent and 1800 s minimum mode dwell. Actual temperature difference remains dependent on heat exchanger dynamics and equipment capacity. Chiller capacity factor 1.25 and COP 5.0 curve are unvalidated placeholders, not manufacturer-certified or validated for 30/40 C facility-water supply. Model is not numerically certified against Dymola or ASHRAE benchmark.</p></html>"));
 end DryWetMeaPI;
