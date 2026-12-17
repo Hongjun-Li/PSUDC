@@ -1,5 +1,5 @@
 within PSUDC.Example;
-model DryWetMea 
+model DryWetMea
   "ASHRAE 30/40 degC CHW supply with explicit FC/FMC controller"
   extends Modelica.Icons.Example;
   import SI = Modelica.Units.SI;
@@ -66,7 +66,7 @@ model DryWetMea
   parameter SI.PressureDifference dp2_chi_nominal=15000;
   parameter SI.PressureDifference dp1_wse_nominal=10000;
   parameter SI.PressureDifference dp2_wse_nominal=10000;
-  parameter Buildings.Fluid.Movers.Data.Generic perPumPri[1](each 
+  parameter Buildings.Fluid.Movers.Data.Generic perPumPri[1](each
     pressure=Buildings.Fluid.Movers.BaseClasses.Characteristics.flowParameters(
       V_flow=mWater_nominal/1000*{0.2,0.6,1.0,1.2},
       dp=50000*{1.2,1.1,1.0,0.6}))
@@ -398,7 +398,7 @@ model DryWetMea
     m_flow_nominal=mWater_nominal,
     dpValve_nominal=6000) "Freeze protection bypass around dry cooler"
     annotation (Placement(transformation(extent={{81,2},{61,22}})));
-  Buildings.Fluid.HeatExchangers.CoolingTowers.DryCooler dryCooler(redeclare 
+  Buildings.Fluid.HeatExchangers.CoolingTowers.DryCooler dryCooler(redeclare
       package Medium = Medium.MediumW, dat=dat)
     annotation (Placement(transformation(extent={{100,40},{80,60}})));
   Buildings.Fluid.Sensors.TemperatureTwoPort TWaterCold(redeclare package
@@ -643,7 +643,7 @@ model DryWetMea
   Boolean CHWSupplyAboveSet=TCHWSupply.T > TWaterSet+1;
   Real CHWOverTemperatureHours(start=0, fixed=true, unit="h")
     "Annual integrated hours CHW supply is more than 1 K above target";
-  Real CHWThermalComplianceFraction=if time > 1 then 
+  Real CHWThermalComplianceFraction=if time > 1 then
     max(0,1-CHWOverTemperatureHours*3600/time) else 1
     "Fraction of simulated time CHW supply has not exceeded target by 1 K";
   SI.HeatFlowRate QCHWActual=senWaterFlow.m_flow*cpWater*
@@ -668,7 +668,7 @@ model DryWetMea
     dp1_wse_nominal=dp1_wse_nominal,
     dp2_wse_nominal=dp2_wse_nominal,
     perPum=perPumPri,
-    redeclare 
+    redeclare
       Buildings.Fluid.Chillers.Data.ElectricEIR.ElectricEIRChiller_York_YT_1055kW_5_96COP_Vanes
       perChi(
       each QEva_flow_nominal=-chillerCapacityFactor*P_IT_average,
@@ -697,7 +697,7 @@ model DryWetMea
   Modelica.Blocks.Sources.Constant internalPumpSpeed(k=1)
     "Keep primary CHW pump running in both FC and FMC"
     annotation(Placement(transformation(extent={{-198,-76},{-178,-56}})));
-equation 
+equation
   connect(cocWater.y,onsite.N_CoC) annotation(Line(points={{199,20},{220,20},{220,
           12},{238,12}},                                                                        color={0,0,127}));
   connect(latentWater.y,onsite.eta_lat) annotation(Line(points={{199,4},{238,4}},                    color={0,0,127}));

@@ -1,0 +1,31 @@
+within PSUDC.Control;
+block BLMetrics
+  Modelica.Blocks.Interfaces.RealInput PIT annotation(Placement(transformation(extent={{-120,70},{-100,90}}),iconTransformation(extent={{-120,70},{-100,90}})));
+  Modelica.Blocks.Interfaces.RealInput PCooling annotation(Placement(transformation(extent={{-120,45},{-100,65}}),iconTransformation(extent={{-120,45},{-100,65}})));
+  Modelica.Blocks.Interfaces.RealInput EIT annotation(Placement(transformation(extent={{-120,20},{-100,40}}),iconTransformation(extent={{-120,20},{-100,40}})));
+  Modelica.Blocks.Interfaces.RealInput ECooling annotation(Placement(transformation(extent={{-120,-5},{-100,15}}),iconTransformation(extent={{-120,-5},{-100,15}})));
+  Modelica.Blocks.Interfaces.RealInput VSite annotation(Placement(transformation(extent={{-120,-30},{-100,-10}}),iconTransformation(extent={{-120,-30},{-100,-10}})));
+  Modelica.Blocks.Interfaces.RealInput VGrid annotation(Placement(transformation(extent={{-120,-55},{-100,-35}}),iconTransformation(extent={{-120,-55},{-100,-35}})));
+  Modelica.Blocks.Interfaces.RealInput CO2 annotation(Placement(transformation(extent={{-120,-80},{-100,-60}}),iconTransformation(extent={{-120,-80},{-100,-60}})));
+  Modelica.Blocks.Interfaces.RealInput QActual annotation(Placement(transformation(extent={{-120,-100},{-100,-80}}),iconTransformation(extent={{-120,-100},{-100,-80}})));
+  Modelica.Blocks.Interfaces.RealOutput PUE annotation(Placement(transformation(extent={{100,70},{120,90}}),iconTransformation(extent={{100,70},{120,90}})));
+  Modelica.Blocks.Interfaces.RealOutput PUEannual annotation(Placement(transformation(extent={{100,35},{120,55}}),iconTransformation(extent={{100,35},{120,55}})));
+  Modelica.Blocks.Interfaces.RealOutput WUEsite annotation(Placement(transformation(extent={{100,0},{120,20}}),iconTransformation(extent={{100,0},{120,20}})));
+  Modelica.Blocks.Interfaces.RealOutput WUEsource annotation(Placement(transformation(extent={{100,-35},{120,-15}}),iconTransformation(extent={{100,-35},{120,-15}})));
+  Modelica.Blocks.Interfaces.RealOutput CUEannual annotation(Placement(transformation(extent={{100,-70},{120,-50}}),iconTransformation(extent={{100,-70},{120,-50}})));
+  Modelica.Blocks.Interfaces.RealOutput kWton annotation(Placement(transformation(extent={{100,-100},{120,-80}}),iconTransformation(extent={{100,-100},{120,-80}})));
+  Modelica.Blocks.Sources.RealExpression calc_PUE(y=1+PCooling/max(1,PIT)) annotation(Placement(transformation(extent={{-18,70},{2,90}})));
+  Modelica.Blocks.Sources.RealExpression calc_PUEannual(y=1+ECooling/max(1,EIT)) annotation(Placement(transformation(extent={{-18,35},{2,55}})));
+  Modelica.Blocks.Sources.RealExpression calc_WUEsite(y=VSite*3.6e9/max(1,EIT)) annotation(Placement(transformation(extent={{-18,0},{2,20}})));
+  Modelica.Blocks.Sources.RealExpression calc_WUEsource(y=(VSite+VGrid)*3.6e9/max(1,EIT)) annotation(Placement(transformation(extent={{-18,-35},{2,-15}})));
+  Modelica.Blocks.Sources.RealExpression calc_CUEannual(y=CO2*3.6e6/max(1,EIT)) annotation(Placement(transformation(extent={{-18,-70},{2,-50}})));
+  Modelica.Blocks.Sources.RealExpression calc_kWton(y=PCooling*3.51685284/max(1,QActual)) annotation(Placement(transformation(extent={{-18,-100},{2,-80}})));
+equation
+  connect(calc_PUE.y,PUE) annotation(Line(points={{3,80},{110,80}},color={0,0,127}));
+  connect(calc_PUEannual.y,PUEannual) annotation(Line(points={{3,45},{110,45}},color={0,0,127}));
+  connect(calc_WUEsite.y,WUEsite) annotation(Line(points={{3,10},{110,10}},color={0,0,127}));
+  connect(calc_WUEsource.y,WUEsource) annotation(Line(points={{3,-25},{110,-25}},color={0,0,127}));
+  connect(calc_CUEannual.y,CUEannual) annotation(Line(points={{3,-60},{110,-60}},color={0,0,127}));
+  connect(calc_kWton.y,kWton) annotation(Line(points={{3,-90},{110,-90}},color={0,0,127}));
+  annotation(Icon(coordinateSystem(extent={{-100,-100},{100,100}}),graphics={Rectangle(extent={{-100,100},{100,-100}},lineColor={0,0,127},fillColor={235,244,250},fillPattern=FillPattern.Solid),Text(extent={{-96,45},{96,-45}},textString="Plant metrics"),Text(extent={{-100,130},{100,105}},textString="%name")}),Diagram(coordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=false)));
+end BLMetrics;

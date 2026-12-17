@@ -29,10 +29,10 @@ block Onsite
     "Cumulative makeup volume [m3]"
     annotation (Placement(transformation(extent={{100,-75},{120,-55}}), iconTransformation(extent={{100,-75},{120,-55}})));
 
-initial equation 
+initial equation
   V_evap_acc = 0;
   V_DCW_acc = 0;
-equation 
+equation
   assert(N_CoC > 1, "Onsite: N_CoC must be greater than 1");
   assert(rho_w > 0, "Onsite: rho_w must be positive");
   assert(h_fg > 0, "Onsite: h_fg must be positive");

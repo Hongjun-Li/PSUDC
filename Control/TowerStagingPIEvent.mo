@@ -42,7 +42,7 @@ block TowerStagingPIEvent
   Real uRaw=kPI*e+x "Total equivalent full-speed cell demand";
   Real uLimited "Demand limited by number of enabled cells";
   Real yFan(min=0,max=1) "Common fan speed of enabled cells";
-equation 
+equation
   uLimited=if stage==0 then 0 else noEvent(min(stage,max(0,uRaw)));
   der(x)=if stage==0 then -x/Tt else kPI*e/Ti+(uLimited-uRaw)/Tt;
   yFan=if stage>0 then uLimited/max(1,stage) else 0;
