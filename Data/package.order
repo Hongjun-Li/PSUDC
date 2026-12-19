@@ -5,4 +5,7 @@ baselineOriginalKWton
 baselineReferencePower
 baselineSheetEIR
 baselineVerification
+capSlopeCW
+eirSlopeCW
+cwRefC
 BaselineChillerData

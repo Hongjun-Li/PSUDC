@@ -1,6 +1,8 @@
 within PSUDC.Control;
 block BLPlantSupervisor
-  Modelica.Blocks.Interfaces.RealInput feedback[6] annotation(Placement(transformation(extent={{-120,55},{-100,75}}),iconTransformation(extent={{-120,55},{-100,75}})));
+  parameter Integer rejectionKind(min=1,max=3)=1;
+  parameter Real dryApproach=11.1, dryCeiling=308.15, hybridCeiling=303.65;
+  Modelica.Blocks.Interfaces.RealInput feedback[7] annotation(Placement(transformation(extent={{-120,55},{-100,75}}),iconTransformation(extent={{-120,55},{-100,75}})));
   Modelica.Blocks.Interfaces.IntegerInput counts[2] annotation(Placement(transformation(extent={{-120,10},{-100,30}}),iconTransformation(extent={{-120,10},{-100,30}})));
   Modelica.Blocks.Interfaces.BooleanInput pumpRequest[10] "1..5 pump run-on, 6..10 equipment or flow fault" annotation(Placement(transformation(extent={{-120,-50},{-100,-30}},rotation=0),iconTransformation(extent={{-120,-50},{-100,-30}},rotation=0)));
   Modelica.Blocks.Interfaces.BooleanOutput request[5] annotation(Placement(transformation(extent={{100,75},{120,95}},rotation=0),iconTransformation(extent={{100,75},{120,95}},rotation=0)));
@@ -25,7 +27,7 @@ block BLPlantSupervisor
   BLPrimary primary(enablePAHF=enablePAHF) annotation(Placement(transformation(extent={{20,-11},{60,21}})));
   BLSecondary secondary annotation(Placement(transformation(extent={{20,-54},{60,-22}})));
   BLCondenser condenser(enablePAHF=enablePAHF) annotation(Placement(transformation(extent={{20,-96},{60,-64}})));
-  BLTowerReset towerReset(approach=towerApproach) annotation(Placement(transformation(extent={{-80,-160},{-50,-130}})));
+  BLTowerReset towerReset(approach=towerApproach,kind=rejectionKind,dryApproach=dryApproach,dryCeiling=dryCeiling,hybridCeiling=hybridCeiling) annotation(Placement(transformation(extent={{-80,-160},{-50,-130}})));
   BLTowerPI towerPI annotation(Placement(transformation(extent={{-30,-160},{0,-130}})));
   BLTowerStage towerStage annotation(Placement(transformation(extent={{20,-161},{60,-129}})));
   parameter Boolean haveFW=false "Enable facility controls for the HX plant" annotation(Evaluate=true);
@@ -82,6 +84,7 @@ equation
   connect(secondary.valve,secValve) annotation(Line(points={{62,-48},{80,-48},{80,-15},{110,-15}},color={0,0,127}));
   connect(condenser.y,conSpeed) annotation(Line(points={{62,-75},{80,-75},{80,-40},{110,-40}},color={0,0,127}));
   connect(condenser.yPAHF,conAux) annotation(Line(points={{62,-88},{80,-88},{80,-65},{110,-65}},color={0,0,127}));
+  connect(feedback[7],towerReset.DB) annotation(Line(points={{-110,65},{-104,65},{-104,-134.5},{-81.5,-134.5}},color={0,0,127}));
   connect(feedback[5],towerReset.WB) annotation(Line(points={{-110,67.5},{-100,
           67.5},{-100,-145},{-81,-145}},                                                                   color={0,0,127}));
   connect(towerReset.TSet,towerPI.TSet) annotation(Line(points={{-48,-145},{-37,-145},{-37,-136},{-31,-136}},color={0,0,127}));
@@ -98,5 +101,9 @@ equation
   annotation(Icon(coordinateSystem(preserveAspectRatio=false,extent={{-100,-125},{100,100}}),graphics={Rectangle(extent={{-100,100},{100,-125}},lineColor={0,0,127},fillColor={235,244,250},fillPattern=FillPattern.Solid),Text(extent={{-96,13},
               {92,-37}},
           textString="Control",
-          textColor={0,0,0}),                                                                                                                                                                                                        Text(extent={{-100,130},{100,105}},textString="%name")}),Diagram(coordinateSystem(preserveAspectRatio=false,extent={{-140,-354},{140,120}})));
+          textColor={0,0,0}),
+        Text(
+          extent={{-155,148},{145,108}},
+          textColor={0,0,255},
+          textString="%name")}),                                                                                                                                                                                                        Diagram(coordinateSystem(preserveAspectRatio=false,extent={{-140,-354},{140,120}})));
 end BLPlantSupervisor;
