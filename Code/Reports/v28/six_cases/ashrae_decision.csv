@@ -1,0 +1,10 @@
+﻿item,result,value,checks,rank_sum
+Control,All six cases use our optimized control strategy.,,,
+Hours,"Dry rejection, economizer, evaporative rejection and mechanical cooling can overlap.",,,
+Electricity,Energy charges plus demand charges.,,,
+Minimum cooling_MWh,Hybrid40,4962.32,,
+Minimum potable_m3,"Dry30, Dry40",0,,
+Minimum totalCost_USD,Hybrid40,1.19686e+07,,
+Minimum carbon_t,Hybrid40,37792.5,,
+Method,Equal rank weights for the four minima above. Ties share rank. Lowest sum wins.,,,
+Provisional choice,Hybrid40,,unmet load 0.18 % of IT,6

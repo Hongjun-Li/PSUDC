@@ -1,5 +1,4 @@
 within PSUDC.Example;
-model Dry40 "Dry with primary CHW economizer, 40 degC facility supply"
-  extends PSUDC.Templates.AirRejectionHX(TFWSet=273.15+40,firstRequest=4,reviewPeriod=60,eventDispatch=true,redeclare model Rejector=PSUDC.BaselineComponents.DryCoolerBank);
-  annotation(experiment(StartTime=0,StopTime=600,Interval=10,Tolerance=1e-4,__Dymola_Algorithm="Dassl"));
+model Dry40 "Dry, 40 degC"
+  extends Dry30(TFWSet=273.15+40);
 end Dry40;

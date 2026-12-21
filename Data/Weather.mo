@@ -1,6 +1,5 @@
 within PSUDC.Data;
-package Weather
-  "IAD hourly time [s], dry bulb [K], wet bulb [K]"
+package Weather "IAD 8760 hourly: time [s], dry bulb [K], wet bulb [K]"
   extends Modelica.Icons.Package;
   constant Real table[8761,3] = [
           0, 274.261111, 274.261111;

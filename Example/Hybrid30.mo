@@ -1,5 +1,4 @@
 within PSUDC.Example;
-model Hybrid30 "Hybrid with primary CHW economizer, 30 degC facility supply"
-  extends PSUDC.Templates.AirRejectionHX(TFWSet=273.15+30,firstRequest=4,reviewPeriod=60,eventDispatch=true,redeclare model Rejector=PSUDC.BaselineComponents.HybridBank);
-  annotation(experiment(StartTime=0,StopTime=600,Interval=10,Tolerance=1e-4,__Dymola_Algorithm="Dassl"));
+model Hybrid30 "Hybrid: dry first, evaporative assist, WSE, mechanical trim, 30 degC"
+  extends PSUDC.Templates.Plant(TFWSet=273.15+30,redeclare model Rejector=PSUDC.BaselineComponents.HybridEquivalentBanks);
 end Hybrid30;

@@ -1,7 +1,12 @@
-BaselineHX30
-BaselineHX40
+Baseline30
+Baseline40
+Evap30
+Evap40
 Dry30
 Dry40
 Hybrid30
 Hybrid40
-Hybrid30Annual
+Hybrid30Stress
+Hybrid40Rule
+Hybrid40Stress
+Hybrid40RuleStress

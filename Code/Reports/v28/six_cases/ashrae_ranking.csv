@@ -1,0 +1,7 @@
+﻿case,rank_cooling_MWh,rank_potable_m3,rank_totalCost_USD,rank_carbon_t,rank_sum,checks
+Hybrid40,1,3,1,1,6,unmet load 0.18 % of IT
+Dry40,3,1,3,3,10,"FWS > set+0.5 K for 14.0 h; unmet load 0.18 % of IT; standby CH5 running 291 h (no N+1 margin)"
+Evap40,2,5,2,2,11,unmet load 0.18 % of IT
+Dry30,6,1,5,6,18,"FWS > set+0.5 K for 13.0 h; unmet load 0.24 % of IT; standby CH5 running 1333 h (no N+1 margin)"
+Hybrid30,5,4,4,5,18,unmet load 0.20 % of IT
+Evap30,4,6,6,4,20,unmet load 0.21 % of IT

@@ -1,11 +1,9 @@
-Weather
 ITLoad
-DryCoolerPerformance
+Weather
 baselineOriginalKWton
 baselineReferencePower
-baselineSheetEIR
-baselineVerification
 capSlopeCW
 eirSlopeCW
 cwRefC
+DryCoolerPerformance
 BaselineChillerData

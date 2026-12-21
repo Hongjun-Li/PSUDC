@@ -1,7 +1,5 @@
 within PSUDC;
-package Medium
-  "Fluid media used by the immersion cooling system"
+package Medium "Fluid media"
   extends Modelica.Icons.Package;
-
-  replaceable package MediumW = Buildings.Media.Water;
+  package MediumW = Buildings.Media.Water "Facility, chilled and condenser water";
 end Medium;
